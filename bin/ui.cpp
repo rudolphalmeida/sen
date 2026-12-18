@@ -121,12 +121,11 @@ void Ui::init_imgui() const {
     // Setup Dear ImGui context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    auto& io = ImGui::GetIO();
-    (void)io;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
-    io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
+    auto& imgui_io = ImGui::GetIO();
+    imgui_io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
+    imgui_io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
 #ifdef WIN32
-    io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport
+    imgui_io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport
 #endif
     spdlog::info("Initialized ImGui context");
 
@@ -134,7 +133,7 @@ void Ui::init_imgui() const {
     ImFontConfig default_font_config;
     default_font_config.MergeMode = false;
     default_font_config.SizePixels = 13.0F;
-    io.Fonts->AddFontDefault(&default_font_config);
+    imgui_io.Fonts->AddFontDefault(&default_font_config);
 
     constexpr float baseFontSize = 24.0F;
     constexpr float iconFontSize =
@@ -147,7 +146,7 @@ void Ui::init_imgui() const {
     icons_config.MergeMode = true;
     icons_config.PixelSnapH = true;
     icons_config.GlyphMinAdvanceX = iconFontSize;
-    io.Fonts->AddFontFromMemoryCompressedTTF(
+    imgui_io.Fonts->AddFontFromMemoryCompressedTTF(
         FontAwesome_compressed_data,
         FontAwesome_compressed_size,
         iconFontSize,
@@ -415,6 +414,8 @@ void Ui::render_ui() {
 
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
 
+    ImGui::ShowDemoWindow();
+
     if (emulator_context == nullptr) {
         ImGui::Begin("Load ROM", nullptr, ImGuiWindowFlags_NoTitleBar);
         ImGui::Text("Load a NES ROM and click on Start to run the program");
@@ -479,7 +480,7 @@ void Ui::show_menu_bar() {
     if (ImGui::BeginMainMenuBar()) {
         if (ImGui::BeginMenu("File")) {
             if (ImGui::MenuItem("Open", "Ctrl+O")) {
-                constexpr SDL_DialogFileFilter filters[1] = {{"NES ROM", "nes"}};
+                constexpr std::array<SDL_DialogFileFilter, 1> filters = {{ "NES ROM", "nes"}};
                 SDL_ShowOpenFileDialog(
                     [](void* userData, const char* const* filelist, int) {
                         if (*filelist != nullptr) {
@@ -495,7 +496,7 @@ void Ui::show_menu_bar() {
                     },
                     this,
                     window,
-                    filters,
+                    filters.data(),
                     1,
                     nullptr,
                     false
